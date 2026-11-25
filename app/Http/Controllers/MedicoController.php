@@ -113,6 +113,10 @@ class MedicoController extends Controller
 
     public function destroy(Medico $medico)
     {
+        if ($medico->citas()->exists() || $medico->horarios()->exists()) {
+            return back()->withErrors(['medico' => 'No se puede eliminar este médico porque tiene citas u horarios registrados.']);
+        }
+
         $medico->delete();
 
         return redirect()->route('medicos.index')

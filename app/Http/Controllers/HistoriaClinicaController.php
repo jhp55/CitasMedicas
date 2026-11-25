@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\HistoriaClinica;
+use App\Models\Cita;
 
 class HistoriaClinicaController extends Controller
 {

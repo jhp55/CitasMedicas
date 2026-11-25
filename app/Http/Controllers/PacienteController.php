@@ -106,6 +106,10 @@ class PacienteController extends Controller
 
     public function destroy(Paciente $paciente)
     {
+        if ($paciente->citas()->exists()) {
+            return back()->withErrors(['paciente' => 'No se puede eliminar este paciente porque tiene citas registradas.']);
+        }
+
         $paciente->delete();
 
         return redirect()->route('pacientes.index')

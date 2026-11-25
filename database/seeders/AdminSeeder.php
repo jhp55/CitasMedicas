@@ -2,16 +2,20 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class AdminSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        //
+        User::updateOrCreate(
+            ['email' => env('ADMIN_EMAIL', 'admin@citasmedicas.test')],
+            [
+                'name' => env('ADMIN_NAME', 'Super Administrador'),
+                'password' => env('ADMIN_PASSWORD', 'Cambiar12345!'),
+                'role' => 'admin',
+            ]
+        );
     }
 }

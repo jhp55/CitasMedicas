@@ -16,12 +16,7 @@
                 </div>
             @endif
 
-            <div class="flex justify-end mb-4">
-                <a href="{{ route('citas.create') }}"
-                   class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-                    Registrar cita
-                </a>
-            </div>
+
 
             <div class="bg-white shadow rounded-lg overflow-x-auto">
 
@@ -86,22 +81,12 @@
                                             Ver
                                         </a>
 
-                                        <a href="{{ route('citas.edit', $cita) }}"
-                                           class="text-yellow-600 hover:underline">
-                                            Editar
-                                        </a>
-
-                                        <form action="{{ route('citas.destroy', $cita) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('¿Deseas eliminar esta cita?')">
-                                            @csrf
-                                            @method('DELETE')
-
-                                            <button type="submit"
-                                                    class="text-red-600 hover:underline">
-                                                Eliminar
-                                            </button>
-                                        </form>
+                                        @if(in_array($cita->estado, ['pendiente', 'confirmada']))
+                                            <form action="{{ route('citas.cancelar', $cita) }}" method="POST" onsubmit="return confirm('¿Deseas cancelar esta cita?')">
+                                                @csrf
+                                                <button type="submit" class="text-red-600 hover:underline">Cancelar</button>
+                                            </form>
+                                        @endif
 
                                     </div>
                                 </td>
