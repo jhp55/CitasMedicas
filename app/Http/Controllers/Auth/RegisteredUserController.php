@@ -23,11 +23,11 @@ class RegisteredUserController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'min:3', 'max:120', 'regex:/^[\pL\pM\s\'.-]+$/u'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:users,email'],
             'tipo_documento' => ['required', 'in:CC,CE,TI,Pasaporte'],
-            'numero_documento' => ['required', 'string', 'max:30', 'unique:pacientes,numero_documento'],
-            'telefono' => ['nullable', 'string', 'max:30'],
+            'numero_documento' => ['required', 'string', 'min:5', 'max:20', 'regex:/^[A-Za-z0-9-]+$/', 'unique:pacientes,numero_documento'],
+            'telefono' => ['nullable', 'regex:/^[0-9]{7,10}$/'],
             'fecha_nacimiento' => ['nullable', 'date', 'before:today'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);

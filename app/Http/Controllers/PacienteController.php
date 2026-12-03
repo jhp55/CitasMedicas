@@ -13,7 +13,7 @@ class PacienteController extends Controller
 {
      public function index()
     {
-        $pacientes = Paciente::with('user')->get();
+        $pacientes = Paciente::with('user')->orderByDesc('created_at')->paginate(15);
 
         return view('pacientes.index', compact('pacientes'));
 
@@ -27,15 +27,15 @@ class PacienteController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8',
-            'tipo_documento' => 'required',
-            'numero_documento' => 'required|unique:pacientes,numero_documento',
-            'telefono' => 'nullable',
-            'fecha_nacimiento' => 'nullable|date',
-            'genero' => 'nullable',
-            'direccion' => 'nullable'
+            'name' => ['required','string','min:3','max:120','regex:/^[\pL\pM\s\'.-]+$/u'],
+            'email' => ['required','email:rfc','max:255','unique:users,email'],
+            'password' => ['required','confirmed','min:8','max:64'],
+            'tipo_documento' => ['required','in:CC,TI,CE,Pasaporte'],
+            'numero_documento' => ['required','string','min:5','max:20','regex:/^[A-Za-z0-9-]+$/','unique:pacientes,numero_documento'],
+            'telefono' => ['nullable','regex:/^[0-9]{7,10}$/'],
+            'fecha_nacimiento' => ['nullable','date','before:today'],
+            'genero' => ['nullable','in:Masculino,Femenino,Otro'],
+            'direccion' => ['nullable','string','max:255']
         ]);
 
         DB::transaction(function () use ($request) {
@@ -80,14 +80,14 @@ class PacienteController extends Controller
     public function update(Request $request, Paciente $paciente)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $paciente->user_id,
-            'tipo_documento' => 'required',
-            'numero_documento' => 'required|unique:pacientes,numero_documento,' . $paciente->id,
-            'telefono' => 'nullable',
-            'fecha_nacimiento' => 'nullable|date',
-            'genero' => 'nullable',
-            'direccion' => 'nullable'
+            'name' => ['required','string','min:3','max:120','regex:/^[\pL\pM\s\'.-]+$/u'],
+            'email' => ['required','email:rfc','max:255','unique:users,email,' . $paciente->user_id],
+            'tipo_documento' => ['required','in:CC,TI,CE,Pasaporte'],
+            'numero_documento' => ['required','string','min:5','max:20','regex:/^[A-Za-z0-9-]+$/','unique:pacientes,numero_documento,' . $paciente->id],
+            'telefono' => ['nullable','regex:/^[0-9]{7,10}$/'],
+            'fecha_nacimiento' => ['nullable','date','before:today'],
+            'genero' => ['nullable','in:Masculino,Femenino,Otro'],
+            'direccion' => ['nullable','string','max:255']
         ]);
 
         $paciente->user->update([

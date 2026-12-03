@@ -15,7 +15,7 @@ class MedicoController extends Controller
 {
     public function index()
     {
-        $medicos = Medico::with('user', 'especialidades')->get();
+        $medicos = Medico::with('user', 'especialidades')->orderByDesc('created_at')->paginate(15);
 
         return view('medicos.index', compact('medicos'));
     }
@@ -29,16 +29,18 @@ class MedicoController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8',
-            'tipo_documento' => 'required',
-            'numero_documento' => 'required|unique:medicos,numero_documento',
-            'telefono' => 'nullable',
-            'tarjeta_profesional' => 'required|unique:medicos,tarjeta_profesional',
-            'precio_consulta' => 'required|numeric|min:0',
-            'especialidades' => 'required|array'
+        $request->merge(['precio_consulta' => preg_replace('/\D/', '', (string) $request->input('precio_consulta'))]);
+        $validated = $request->validate([
+            'name' => ['required','string','min:3','max:120','regex:/^[\pL\pM\s\'.-]+$/u'],
+            'email' => ['required','email:rfc','max:255','unique:users,email'],
+            'password' => ['required','confirmed','min:8','max:64'],
+            'tipo_documento' => ['required','in:CC,CE,Pasaporte'],
+            'numero_documento' => ['required','string','min:5','max:20','regex:/^[A-Za-z0-9-]+$/','unique:medicos,numero_documento'],
+            'telefono' => ['nullable','regex:/^[0-9]{7,10}$/'],
+            'tarjeta_profesional' => ['required','string','min:3','max:50','unique:medicos,tarjeta_profesional'],
+            'precio_consulta' => ['required','integer','min:0','max:99999999'],
+            'especialidades' => ['required','array','min:1'],
+            'especialidades.*' => ['integer','distinct','exists:especialidades,id'],
         ]);
 
         DB::transaction(function () use ($request) {
@@ -84,15 +86,17 @@ class MedicoController extends Controller
 
     public function update(Request $request, Medico $medico)
     {
+        $request->merge(['precio_consulta' => preg_replace('/\D/', '', (string) $request->input('precio_consulta'))]);
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email,' . $medico->user_id,
-            'tipo_documento' => 'required',
-            'numero_documento' => 'required|unique:medicos,numero_documento,' . $medico->id,
-            'telefono' => 'nullable',
-            'tarjeta_profesional' => 'required|unique:medicos,tarjeta_profesional,' . $medico->id,
-            'precio_consulta' => 'required|numeric|min:0',
-            'especialidades' => 'required|array'
+            'name' => ['required','string','min:3','max:120','regex:/^[\pL\pM\s\'.-]+$/u'],
+            'email' => ['required','email:rfc','max:255','unique:users,email,' . $medico->user_id],
+            'tipo_documento' => ['required','in:CC,CE,Pasaporte'],
+            'numero_documento' => ['required','string','min:5','max:20','regex:/^[A-Za-z0-9-]+$/','unique:medicos,numero_documento,' . $medico->id],
+            'telefono' => ['nullable','regex:/^[0-9]{7,10}$/'],
+            'tarjeta_profesional' => ['required','string','min:3','max:50','unique:medicos,tarjeta_profesional,' . $medico->id],
+            'precio_consulta' => ['required','integer','min:0','max:99999999'],
+            'especialidades' => ['required','array','min:1'],
+            'especialidades.*' => ['integer','distinct','exists:especialidades,id'],
         ]);
 
         $medico->user->update([

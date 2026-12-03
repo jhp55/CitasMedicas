@@ -1,59 +1,57 @@
 
 <x-app-layout>
 
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Gestión de citas médicas
-        </h2>
-    </x-slot>
+    <x-slot name="header"><div><p class="text-sm font-medium text-emerald-700">CitasMedicas / Administración</p><h2 class="text-2xl font-bold text-slate-900">Gestión de citas médicas</h2><p class="mt-1 text-sm text-slate-500">Consulta las citas registradas y su estado de atención.</p></div></x-slot>
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="px-4 py-8 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl">
 
             @if (session('success'))
-                <div class="bg-green-100 text-green-700 p-4 rounded mb-4">
+                <div class="cm-alert-success">
                     {{ session('success') }}
                 </div>
             @endif
 
+            @if ($errors->any())<div class="cm-alert-error">{{ $errors->first() }}</div>@endif
 
 
-            <div class="bg-white shadow rounded-lg overflow-x-auto">
 
-                <table class="w-full text-left border-collapse">
-                    <thead class="bg-gray-100">
+            <div class="cm-card overflow-x-auto">
+
+                <table class="w-full min-w-[760px] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="p-3 border">Paciente</th>
-                            <th class="p-3 border">Médico</th>
-                            <th class="p-3 border">Fecha</th>
-                            <th class="p-3 border">Hora</th>
-                            <th class="p-3 border">Estado</th>
-                            <th class="p-3 border">Acciones</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Paciente</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Médico</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Fecha</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Hora</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Estado</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Acciones</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse ($citas as $cita)
-                            <tr>
-                                <td class="p-3 border">
+                            <tr class="transition hover:bg-slate-50">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     {{ $cita->paciente->user->name }}
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     {{ $cita->medico->user->name }}
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     {{ \Carbon\Carbon::parse($cita->fecha)->format('d/m/Y') }}
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     {{ \Carbon\Carbon::parse($cita->hora_inicio)->format('h:i A') }}
                                     -
                                     {{ \Carbon\Carbon::parse($cita->hora_fin)->format('h:i A') }}
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     @if ($cita->estado == 'pendiente')
                                         <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded">
                                             Pendiente
@@ -73,18 +71,18 @@
                                     @endif
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     <div class="flex gap-3">
 
                                         <a href="{{ route('citas.show', $cita) }}"
-                                           class="text-blue-600 hover:underline">
+                                           class="font-medium text-sky-700 hover:text-sky-900">
                                             Ver
                                         </a>
 
                                         @if(in_array($cita->estado, ['pendiente', 'confirmada']))
                                             <form action="{{ route('citas.cancelar', $cita) }}" method="POST" onsubmit="return confirm('¿Deseas cancelar esta cita?')">
                                                 @csrf
-                                                <button type="submit" class="text-red-600 hover:underline">Cancelar</button>
+                                                <button type="submit" class="font-medium text-rose-700 hover:text-rose-900">Cancelar</button>
                                             </form>
                                         @endif
 
@@ -92,7 +90,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
+                            <tr class="transition hover:bg-slate-50">
                                 <td colspan="6" class="p-4 text-center text-gray-500">
                                     No hay citas registradas.
                                 </td>

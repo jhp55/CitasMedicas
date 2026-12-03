@@ -1,117 +1,16 @@
-
 <x-app-layout>
-
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Editar paciente
-        </h2>
-    </x-slot>
-
-    <div class="py-6">
-        <div class="max-w-4xl mx-auto sm:px-6 lg:px-8">
-
-            @if ($errors->any())
-                <div class="bg-red-100 text-red-700 p-4 rounded mb-4">
-                    <ul class="list-disc list-inside">
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            <div class="bg-white shadow rounded-lg p-6">
-
-                <form action="{{ route('pacientes.update', $paciente) }}" method="POST">
-                    @csrf
-                    @method('PUT')
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
-                        <div>
-                            <label class="block mb-1 font-medium">Nombre completo</label>
-                            <input type="text" name="name"
-                                   value="{{ old('name', $paciente->user->name) }}"
-                                   class="w-full border-gray-300 rounded-lg"
-                                   required>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-medium">Correo electrónico</label>
-                            <input type="email" name="email"
-                                   value="{{ old('email', $paciente->user->email) }}"
-                                   class="w-full border-gray-300 rounded-lg"
-                                   required>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-medium">Tipo de documento</label>
-                            <select name="tipo_documento"
-                                    class="w-full border-gray-300 rounded-lg" required>
-                                <option value="CC" {{ $paciente->tipo_documento == 'CC' ? 'selected' : '' }}>Cédula de ciudadanía</option>
-                                <option value="TI" {{ $paciente->tipo_documento == 'TI' ? 'selected' : '' }}>Tarjeta de identidad</option>
-                                <option value="CE" {{ $paciente->tipo_documento == 'CE' ? 'selected' : '' }}>Cédula de extranjería</option>
-                                <option value="Pasaporte" {{ $paciente->tipo_documento == 'Pasaporte' ? 'selected' : '' }}>Pasaporte</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-medium">Número de documento</label>
-                            <input type="text" name="numero_documento"
-                                   value="{{ old('numero_documento', $paciente->numero_documento) }}"
-                                   class="w-full border-gray-300 rounded-lg"
-                                   required>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-medium">Teléfono</label>
-                            <input type="text" name="telefono"
-                                   value="{{ old('telefono', $paciente->telefono) }}"
-                                   class="w-full border-gray-300 rounded-lg">
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-medium">Fecha de nacimiento</label>
-                            <input type="date" name="fecha_nacimiento"
-                                   value="{{ old('fecha_nacimiento', $paciente->fecha_nacimiento) }}"
-                                   class="w-full border-gray-300 rounded-lg">
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-medium">Género</label>
-                            <select name="genero"
-                                    class="w-full border-gray-300 rounded-lg">
-                                <option value="">Seleccione</option>
-                                <option value="Masculino" {{ $paciente->genero == 'Masculino' ? 'selected' : '' }}>Masculino</option>
-                                <option value="Femenino" {{ $paciente->genero == 'Femenino' ? 'selected' : '' }}>Femenino</option>
-                                <option value="Otro" {{ $paciente->genero == 'Otro' ? 'selected' : '' }}>Otro</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label class="block mb-1 font-medium">Dirección</label>
-                            <input type="text" name="direccion"
-                                   value="{{ old('direccion', $paciente->direccion) }}"
-                                   class="w-full border-gray-300 rounded-lg">
-                        </div>
-
-                    </div>
-
-                    <div class="flex gap-3 mt-6">
-                        <button type="submit"
-                                class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700">
-                            Actualizar paciente
-                        </button>
-
-                        <a href="{{ route('pacientes.index') }}"
-                           class="bg-gray-200 text-gray-700 px-5 py-2 rounded-lg hover:bg-gray-300">
-                            Cancelar
-                        </a>
-                    </div>
-
-                </form>
-            </div>
-        </div>
-    </div>
-
+<x-slot name="header"><div><p class="text-sm font-medium text-emerald-700">Administración / Pacientes</p><h2 class="text-2xl font-bold text-slate-900">Editar paciente</h2><p class="mt-1 text-sm text-slate-500">Actualiza la información de {{ $paciente->user->name }}.</p></div></x-slot>
+<div class="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">@if (session('success'))<div class="cm-alert-success">{{ session('success') }}</div>@endif
+@if ($errors->any())<div class="cm-alert-error"><p class="mb-2 font-semibold">Revisa la información ingresada:</p><ul class="list-inside list-disc space-y-1">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul></div>@endif<div class="cm-card overflow-hidden"><div class="border-b border-slate-100 bg-slate-50 px-6 py-4"><h3 class="font-semibold text-slate-900">Información personal</h3></div><form action="{{ route('pacientes.update', $paciente) }}" method="POST" class="space-y-6 p-6">@csrf @method('PUT')
+<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+<div><label class="cm-label" for="name">Nombre completo *</label><input id="name" name="name" value="{{ old('name', $paciente->user->name ?? '') }}" class="cm-input" minlength="3" maxlength="120" pattern="[A-Za-zÁÉÍÓÚáéíóúÑñÜü .'-]+" autocomplete="name" required>@error('name')<p class="cm-error">{{ $message }}</p>@enderror</div>
+<div><label class="cm-label" for="email">Correo electrónico *</label><input id="email" type="email" name="email" value="{{ old('email', $paciente->user->email ?? '') }}" class="cm-input" maxlength="255" autocomplete="email" required>@error('email')<p class="cm-error">{{ $message }}</p>@enderror</div>
+<div><label class="cm-label" for="tipo_documento">Tipo de documento *</label><select id="tipo_documento" name="tipo_documento" class="cm-input" required><option value="">Selecciona el tipo</option>@foreach(['CC'=>'Cédula de ciudadanía','TI'=>'Tarjeta de identidad','CE'=>'Cédula de extranjería','Pasaporte'=>'Pasaporte'] as $v=>$label)<option value="{{ $v }}" @selected(old('tipo_documento', $paciente->tipo_documento ?? '')===$v)>{{ $label }}</option>@endforeach</select>@error('tipo_documento')<p class="cm-error">{{ $message }}</p>@enderror</div>
+<div><label class="cm-label" for="numero_documento">Número de documento *</label><input id="numero_documento" name="numero_documento" value="{{ old('numero_documento', $paciente->numero_documento ?? '') }}" class="cm-input" minlength="5" maxlength="20" pattern="[A-Za-z0-9-]{5,20}" autocomplete="off" required>@error('numero_documento')<p class="cm-error">{{ $message }}</p>@enderror</div>
+<div><label class="cm-label" for="telefono">Teléfono</label><input id="telefono" name="telefono" value="{{ old('telefono', $paciente->telefono ?? '') }}" class="cm-input" inputmode="numeric" data-digits-only data-max-digits="10" minlength="7" maxlength="10" pattern="[0-9]{7,10}" placeholder="Ej. 3001234567">@error('telefono')<p class="cm-error">{{ $message }}</p>@enderror</div>
+<div><label class="cm-label" for="fecha_nacimiento">Fecha de nacimiento</label><input id="fecha_nacimiento" type="date" name="fecha_nacimiento" value="{{ old('fecha_nacimiento', isset($paciente) ? ($paciente->fecha_nacimiento ? \Carbon\Carbon::parse($paciente->fecha_nacimiento)->format('Y-m-d') : '') : '') }}" max="{{ now()->subDay()->toDateString() }}" class="cm-input">@error('fecha_nacimiento')<p class="cm-error">{{ $message }}</p>@enderror</div>
+<div><label class="cm-label" for="genero">Género</label><select id="genero" name="genero" class="cm-input"><option value="">Prefiero no indicarlo</option>@foreach(['Masculino','Femenino','Otro'] as $g)<option value="{{ $g }}" @selected(old('genero', $paciente->genero ?? '')===$g)>{{ $g }}</option>@endforeach</select>@error('genero')<p class="cm-error">{{ $message }}</p>@enderror</div>
+<div><label class="cm-label" for="direccion">Dirección</label><input id="direccion" name="direccion" value="{{ old('direccion', $paciente->direccion ?? '') }}" class="cm-input" maxlength="255" autocomplete="street-address">@error('direccion')<p class="cm-error">{{ $message }}</p>@enderror</div>
+</div>
+<div class="flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:justify-end"><a href="{{ route('pacientes.index') }}" class="cm-btn-secondary">Cancelar</a><button class="cm-btn-primary" type="submit">Guardar cambios</button></div></form></div></div>
 </x-app-layout>

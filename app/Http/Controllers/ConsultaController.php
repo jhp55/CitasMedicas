@@ -40,12 +40,12 @@ class ConsultaController extends Controller
             'observaciones' => ['nullable', 'string', 'max:5000'],
             'tratamiento' => ['nullable', 'string', 'max:5000'],
             'instrucciones' => ['nullable', 'string', 'max:3000'],
-            'medicamentos' => ['nullable', 'array'],
+            'medicamentos' => ['nullable', 'array', 'max:3'],
             'medicamentos.*.medicamento_id' => ['required', 'exists:medicamentos,id'],
             'medicamentos.*.dosis' => ['required', 'string', 'max:100'],
             'medicamentos.*.frecuencia' => ['required', 'string', 'max:100'],
             'medicamentos.*.duracion' => ['required', 'string', 'max:100'],
-            'medicamentos.*.cantidad' => ['required', 'integer', 'min:1'],
+            'medicamentos.*.cantidad' => ['required', 'integer', 'min:1', 'max:9999'],
         ]);
 
         DB::transaction(function () use ($data, $cita) {

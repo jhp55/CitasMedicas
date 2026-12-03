@@ -1,62 +1,61 @@
 
 <x-app-layout>
 
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Listado de médicos
-        </h2>
-    </x-slot>
+    <x-slot name="header"><div><p class="text-sm font-medium text-emerald-700">CitasMedicas / Administración</p><h2 class="text-2xl font-bold text-slate-900">Médicos registrados</h2><p class="mt-1 text-sm text-slate-500">Consulta los profesionales, sus especialidades y datos de contacto.</p></div></x-slot>
 
-    <div class="py-6">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
+    <div class="px-4 py-8 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-7xl">
 
             @if (session('success'))
-                <div class="bg-green-100 text-green-700 p-4 rounded mb-4">
+                <div class="cm-alert-success">
                     {{ session('success') }}
                 </div>
             @endif
 
-            <div class="flex justify-end mb-4">
+            @if ($errors->any())<div class="cm-alert-error">{{ $errors->first() }}</div>@endif
+
+            <div class="mb-5 flex justify-end">
                 <a href="{{ route('medicos.create') }}"
-                   class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                   class="cm-btn-primary">
                     Registrar médico
                 </a>
             </div>
 
-            <div class="bg-white shadow rounded-lg overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                    <thead class="bg-gray-100">
+            <div class="cm-card overflow-x-auto">
+                <table class="w-full min-w-[900px] text-left text-sm">
+                    <thead class="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                         <tr>
-                            <th class="p-3 border">Nombre</th>
-                            <th class="p-3 border">Correo</th>
-                            <th class="p-3 border">Documento</th>
-                            <th class="p-3 border">Tarjeta profesional</th>
-                            <th class="p-3 border">Especialidades</th>
-                            <th class="p-3 border">Acciones</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Nombre</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Correo</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Documento</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Tarjeta profesional</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Especialidades</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Valor consulta</th>
+                            <th class="border-b border-slate-100 px-4 py-3 align-middle">Acciones</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse ($medicos as $medico)
-                            <tr>
-                                <td class="p-3 border">
+                            <tr class="transition hover:bg-slate-50">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     {{ $medico->user->name }}
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     {{ $medico->user->email }}
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     {{ $medico->tipo_documento }} -
                                     {{ $medico->numero_documento }}
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     {{ $medico->tarjeta_profesional }}
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     @forelse ($medico->especialidades as $especialidad)
                                         <span class="inline-block bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm mb-1">
                                             {{ $especialidad->nombre }}
@@ -66,15 +65,19 @@
                                     @endforelse
                                 </td>
 
-                                <td class="p-3 border">
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle font-semibold text-slate-800">
+                                    $ {{ number_format((float) $medico->precio_consulta, 0, ',', '.') }}
+                                </td>
+
+                                <td class="border-b border-slate-100 px-4 py-3 align-middle">
                                     <div class="flex gap-3">
                                         <a href="{{ route('medicos.show', $medico) }}"
-                                           class="text-blue-600 hover:underline">
+                                           class="font-medium text-sky-700 hover:text-sky-900">
                                             Ver
                                         </a>
 
                                         <a href="{{ route('medicos.edit', $medico) }}"
-                                           class="text-yellow-600 hover:underline">
+                                           class="font-medium text-amber-700 hover:text-amber-900">
                                             Editar
                                         </a>
 
@@ -85,7 +88,7 @@
                                             @method('DELETE')
 
                                             <button type="submit"
-                                                    class="text-red-600 hover:underline">
+                                                    class="font-medium text-rose-700 hover:text-rose-900">
                                                 Eliminar
                                             </button>
                                         </form>
@@ -93,15 +96,16 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr>
-                                <td colspan="6" class="p-4 text-center text-gray-500">
-                                    No hay médicos registrados.
+                            <tr class="transition hover:bg-slate-50">
+                                <td colspan="7" class="p-4 text-center text-gray-500">
+                                    No hay médicos registrados todavía.
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
+            <div class="border-t border-slate-100 p-4">{{ $medicos->links() }}</div>
 
         </div>
     </div>
